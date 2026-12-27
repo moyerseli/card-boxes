@@ -106,7 +106,7 @@ dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:
 <p style="margin-top:36px"><button class="plain" id="csv" style="padding-left:0">Download the full list</button> <a class="btn plain" id="sheet" target="_blank" rel="noopener" hidden>Open the Google Sheet</a> <button class="plain" id="out">Sign out</button></p>
 </main>
 <div id="sel" hidden><div class="in"><b id="selN"></b><select id="selB" aria-label="Move to box"></select><button class="go" id="selG">Move</button><button class="plain" id="selX">Done</button></div></div>
-<dialog id="ed" aria-labelledby="edH"><form id="edF"><h2 id="edH"></h2><div id="edB"></div><div class="act"><button class="go">Save card</button><button type="button" id="edC">Cancel</button><button type="button" class="plain" id="edD">Delete card</button></div></form></dialog>
+<dialog id="ed" aria-labelledby="edH"><form id="edF"><h2 id="edH"></h2><p id="edS" class="sub" role="status" hidden></p><div id="edB"></div><div class="act"><button class="go">Save card</button><button type="button" id="edC">Cancel</button><button type="button" id="edR">Fill in from photo</button><button type="button" class="plain" id="edW">Compare online</button><button type="button" class="plain" id="edD">Delete card</button></div></form></dialog>
 <dialog id="bd" aria-labelledby="bdH"><form id="bdF"><h2 id="bdH"></h2><label for="bdN">Name on the box<input id="bdN" maxlength="40" required autocomplete="off"></label><div class="act"><button class="go">Save box</button><button type="button" id="bdC">Cancel</button></div></form></dialog>
 <dialog id="cd" aria-labelledby="cdH"><div class="bar"><h2 id="cdH">Fill the frame with one card</h2><button id="cdX">Done</button></div><div id="stage"><video id="vid" playsinline muted></video><div id="guide"></div></div><div class="bar"><p class="sub" id="cdN" role="status"></p><button class="go" id="shot">Capture card</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
@@ -177,19 +177,21 @@ const freePhoto=ids=>{const L=ids.filter(p=>p&&!cards.some(c=>c.photo===p||c.bac
 
 const WHY={no_key:'No Gemini key is set, so cards cannot be read yet. In the Google Sheet, use Card site > Change Gemini key.',bad_key:'Google did not accept the Gemini key. In the Google Sheet, use Card site > Change Gemini key.',rate_limited:'The free Gemini limit is used up for now. Your photos are saved, so press "Read again" later.'};
 
+const tidy=(x,many)=>{const o={};for(const k of READ)o[k]=typeof x[k]==='string'||typeof x[k]==='number'?String(x[k]).slice(0,120):'';o.guessed=(Array.isArray(x.guessed)?x.guessed:[]).filter(k=>READ.includes(k)&&o[k]);o.where=many?String(x.where||'').slice(0,40):'';return o};
+async function identify(c){const ims=await Promise.all([c.photo,c.back].filter(Boolean).map(p=>getFull(p).then(u=>u.split(',')[1])));const out=await api('read',{images:ims});
+  return(Array.isArray(out?.cards)?out.cards:[]).filter(x=>x&&typeof x==='object').slice(0,c.back?1:30).map((x,_,L)=>tidy(x,L.length>1))}
+// Pictures of the same card from around the web, to compare by eye
+const webLink=c=>'https://www.google.com/search?udm=2&q='+encodeURIComponent([c.year,c.set,c.player,c.variant,c.number&&'#'+c.number,c.grade,'card'].filter(Boolean).join(' '));
 async function read(id){
   const c=cards.find(x=>x.id===id);if(!c)return;
   try{
     if(pauseRead)throw{code:pauseRead};
-    const ims=await Promise.all([c.photo,c.back].filter(Boolean).map(p=>getFull(p).then(u=>u.split(',')[1])));
-    const out=await api('read',{images:ims});
-    const list=(Array.isArray(out?.cards)?out.cards:[]).filter(x=>x&&typeof x==='object').slice(0,c.back?1:30);
+    const list=await identify(c);
     const now=cards.find(x=>x.id===id);if(!now)return;
     if(!list.length)return void await patch(id,{status:'review',problem:'No card found in this photo. Type it in, or discard it and try a closer shot.',readAt:Date.now()});
-    const tidy=x=>{const o={};for(const k of READ)o[k]=typeof x[k]==='string'||typeof x[k]==='number'?String(x[k]).slice(0,120):'';o.guessed=(Array.isArray(x.guessed)?x.guessed:[]).filter(k=>READ.includes(k)&&o[k]);o.where=list.length>1?String(x.where||'').slice(0,40):'';return o};
-    const first=tidy(list[0]),mine=now.touched||[];for(const k of READ)if(mine.includes(k)||(!first[k]&&now[k]))delete first[k];
+    const first=list[0],mine=now.touched||[];for(const k of READ)if(mine.includes(k)||(!first[k]&&now[k]))delete first[k];
     await patch(id,{...first,status:'review',problem:'',readAt:Date.now()});
-    for(const [n,x] of list.slice(1).entries())await put(uid(),{...tidy(x),photo:c.photo,back:'',box:c.box,spot:'',qty:1,notes:'',status:'review',problem:'',touched:[],readAt:Date.now(),added:c.added+(n+1)/100});
+    for(const [n,x] of list.slice(1).entries())await put(uid(),{...x,photo:c.photo,back:'',box:c.box,spot:'',qty:1,notes:'',status:'review',problem:'',touched:[],readAt:Date.now(),added:c.added+(n+1)/100});
   }catch(e){
     if(WHY[e?.code])pauseRead=e.code;
     await patch(id,{status:'review',problem:WHY[e?.code]||'This one could not be read. Press "Read again", or type it in.',readAt:Date.now()}).catch(()=>{});
@@ -233,7 +235,7 @@ function review(){
     if(!e){e=document.createElement('div');e.className='r';e.dataset.id=c.id}
     if(R.children[i]!==e)R.insertBefore(e,R.children[i]||null);
     if(rowKeys.get(c.id)!==k){rowKeys.set(c.id,k);
-      e.innerHTML=`<div class="pics">${pics(c)}</div>`+(wait?`<p class="wait">Reading the card…</p>`:`<div>${c.problem?`<p class="note">${h(c.problem)}</p>`:c.where?`<p class="note">Card at ${h(c.where)} in the photo</p>`:''}${fields(c,c.id)}<p class="dup" hidden></p><div class="act"><button class="go" data-a="keep">Keep card</button><button data-a="more" hidden>Add to copies</button><label class="btn">${c.back?'Replace back':'Add the back'}<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label><button data-a="again">Read again</button><button class="plain" data-a="toss">Discard</button></div></div>`);hydrate(e)}
+      e.innerHTML=`<div class="pics">${pics(c)}</div>`+(wait?`<p class="wait">Reading the card…</p>`:`<div>${c.problem?`<p class="note">${h(c.problem)}</p>`:c.where?`<p class="note">Card at ${h(c.where)} in the photo</p>`:''}${fields(c,c.id)}<p class="dup" hidden></p><div class="act"><button class="go" data-a="keep">Keep card</button><button data-a="more" hidden>Add to copies</button><label class="btn">${c.back?'Replace back':'Add the back'}<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label><button data-a="again">Read again</button><button class="plain" data-a="web">Compare online</button><button class="plain" data-a="toss">Discard</button></div></div>`);hydrate(e)}
     else if(!wait)e.querySelectorAll('[name]').forEach(x=>{const v=String(x.name==='qty'?qty(c):c[x.name]??'');if(x!==document.activeElement&&x.value!==v)x.value=v});
     const d=e.querySelector('.dup');if(d){const m=dupOf(c);d.hidden=!m;e.querySelector('[data-a=more]').hidden=!m;if(m)d.textContent=`You already have ${plural(qty(m),'copy').replace('copys','copies')} of this card in ${nb(m)?.name||'no box yet'}.`}
   });
@@ -242,7 +244,7 @@ $('rows').addEventListener('change',e=>{const id=e.target.closest('.r').dataset.
   const c=cards.find(x=>x.id===id),v=t.name==='qty'?Math.max(1,parseInt(t.value)||1):t.value.trim();patch(id,{[t.name]:v,touched:[...new Set([...(c.touched||[]),t.name])]}).catch(()=>{})});
 const keepRow=e=>{const id=e.dataset.id,d=grab(e);if(!d.player)return e.querySelector('[name=player]').focus(),say('Add a player name before keeping this card.');say('');return patch(id,{...d,status:'kept',problem:''}).catch(()=>{})};
 $('rows').addEventListener('click',async ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;const e=ev.target.closest('.r'),id=e.dataset.id,c=cards.find(x=>x.id===id);
-  if(a==='keep')keepRow(e);if(a==='again')again(id);if(a==='toss')bin(c,'Card discarded');
+  if(a==='web')window.open(webLink(grab(e)),'_blank','noopener');if(a==='keep')keepRow(e);if(a==='again')again(id);if(a==='toss')bin(c,'Card discarded');
   if(a==='more'){const m=dupOf(c);if(m){const n=qty(grab(e));try{await patch(m.id,{qty:qty(m)+n});await drop(id);setTimeout(()=>freePhoto([c.photo,c.back]),1500)}catch{}}}});
 $('keepAll').onclick=()=>[...$('rows').children].forEach(e=>{if(e.querySelector('[name=player]')?.value.trim())keepRow(e)});
 
@@ -281,19 +283,28 @@ $('selG').onclick=async()=>{const to=$('selB').value,L=[...picked].map(i=>cards.
 $('grid').onclick=e=>{const id=e.target.closest('.c')?.dataset.id;if(!id)return;if(picking){picked.has(id)?picked.delete(id):picked.add(id);return grid()}openCard(id)};
 
 // Card dialog
-let newPics={};
+let newPics={},edRead=null,edJob=0;
+const edSay=t=>{$('edS').hidden=!t;$('edS').textContent=t||''};
+// Reads the photo in the open form. Blank fields are filled in; "Fill in from photo" also replaces what is there.
+async function fillIn(over){const c=edCard(),job=++edJob;if(!c.photo&&!c.back)return edSay('Add a photo first, then it can be read.');edSay('Reading the card…');$('edR').disabled=true;
+  try{const L=await identify(c);if(job!==edJob)return;if(!L.length)return edSay('No card was found in that photo. Try a closer, sharper shot.');
+    const x=L[0];let n=0,kept=0;edRead=edRead||{};for(const k of READ){const e=$('ed-'+k);if(!x[k])continue;if(e.value.trim()&&norm(e.value)!==norm(x[k])&&!over){kept++;continue}
+      if(e.value!==x[k])n++;e.value=x[k];const g=x.guessed.includes(k),l=e.parentElement;edRead[k]=g?x[k]:'';l.classList.toggle('chk',g);l.querySelector('em')?.remove();if(g){const m=document.createElement('em');m.textContent=' (best guess)';l.firstElementChild.append(m)}}
+    edSay((n?`Filled in ${plural(n,'field')} from the photo. Check them, then save.`:'The photo matches what is here.')+(kept?` ${plural(kept,'field')} you already had looked different, so press “Fill in from photo” to replace.`:'')+(L.length>1?' The photo shows several cards, so this is the first one.':''))}
+  catch(e){if(job===edJob)edSay(WHY[e?.code]||'The photo could not be read just now. Press “Fill in from photo” to try again.')}finally{if(job===edJob)$('edR').disabled=false}}
+$('edR').onclick=()=>fillIn(true);$('edW').onclick=()=>window.open(webLink(grab($('edB'))),'_blank','noopener');
 const picBox=c=>pics(c)+[['photo','photo'],['back','back photo']].map(([k,l])=>`<label class="btn">${c[k]?'Replace':'Add'} ${l}<input type="file" accept="image/*" data-pic="${k}" aria-label="${c[k]?'Replace':'Add'} ${l}"></label>`).join('');
 const edCard=()=>({...(cards.find(x=>x.id===editing)||{}),...newPics});
-$('edB').addEventListener('change',async e=>{const k=e.target.dataset.pic,f=e.target.files?.[0];if(!k||!f)return;const go=$('edF').querySelector('.go'),was=editing,b=e.target.parentElement;go.disabled=true;b.firstChild.textContent='Adding photo…';
-  try{const p=await store(f);if(editing!==was)return freePhoto([p]);const old=newPics[k];newPics[k]=p;if(old)freePhoto([old])}catch{$('edH').textContent='That photo could not be opened or saved'}finally{go.disabled=false}
-  const P=$('edB').querySelector('.pics');if(P&&editing===was){P.innerHTML=picBox(edCard());hydrate(P)}});
-function openCard(id,vals){newPics={};const c=id?cards.find(x=>x.id===id):{box:$('into').value,qty:1};if(!c)return;editing=id||'new';$('edH').textContent=id?c.player:'Add a card by hand';$('edD').hidden=!id;
+$('edB').addEventListener('change',async e=>{const k=e.target.dataset.pic,f=e.target.files?.[0];if(!k||!f)return;const go=$('edF').querySelector('.go'),was=editing,b=e.target.parentElement;go.disabled=true;b.firstChild.textContent='Adding photo…';edSay('Adding the photo…');
+  try{const p=await store(f);if(editing!==was)return freePhoto([p]);const old=newPics[k];newPics[k]=p;if(old)freePhoto([old])}catch{edSay('That photo could not be opened or saved.')}finally{go.disabled=false}
+  const P=$('edB').querySelector('.pics');if(P&&editing===was){P.innerHTML=picBox(edCard());hydrate(P);if(newPics[k])fillIn(false)}});
+function openCard(id,vals){newPics={};edRead=null;edJob++;edSay(id?'':'Add a photo and the details fill in by themselves.');$('edR').disabled=false;const c=id?cards.find(x=>x.id===id):{box:$('into').value,qty:1};if(!c)return;editing=id||'new';$('edH').textContent=id?c.player:'Add a card by hand';$('edD').hidden=!id;
   $('edB').innerHTML=`<div class="pics">${picBox(c)}</div>`+fields({...c,...vals},'ed');hydrate($('edB'));if(!$('ed').open)$('ed').showModal()}
-$('hand').onclick=()=>openCard();$('edC').onclick=()=>$('ed').close();$('ed').onclose=()=>{editing=null;const L=Object.values(newPics);newPics={};if(L.length)freePhoto(L)};
+$('hand').onclick=()=>openCard();$('edC').onclick=()=>$('ed').close();$('ed').onclose=()=>{editing=null;edJob++;const L=Object.values(newPics);newPics={};if(L.length)freePhoto(L)};
 $('edD').onclick=()=>{const c=cards.find(x=>x.id===editing);$('ed').close();if(c)bin(c,'Card deleted')};
 $('edF').onsubmit=async e=>{e.preventDefault();const d=grab($('edB')),id=editing;if(!d.player)return $('ed-player').focus();
-  try{if(id==='new')await put(uid(),{...d,photo:'',back:'',...newPics,status:'kept',problem:'',touched:[],guessed:[],where:'',added:Date.now()});
-  else{const c=cards.find(x=>x.id===id);const old=c?Object.keys(newPics).map(k=>c[k]):[];await patch(id,{...d,...newPics,guessed:(c?.guessed||[]).filter(k=>d[k]===c[k])});if(old.length)setTimeout(()=>freePhoto(old),1500)}$('ed').close()}catch{$('edH').textContent='Not saved. Please try again.'}};
+  try{if(id==='new')await put(uid(),{...d,photo:'',back:'',...newPics,status:'kept',problem:'',touched:[],guessed:READ.filter(k=>edRead?.[k]&&edRead[k]===d[k]),where:'',added:Date.now()});
+  else{const c=cards.find(x=>x.id===id);const old=c?Object.keys(newPics).map(k=>c[k]):[];await patch(id,{...d,...newPics,guessed:READ.filter(k=>edRead&&k in edRead?edRead[k]&&edRead[k]===d[k]:(c?.guessed||[]).includes(k)&&d[k]===c[k])});if(old.length)setTimeout(()=>freePhoto(old),1500)}$('ed').close()}catch{$('edH').textContent='Not saved. Please try again.'}};
 
 // Box dialog
 function openBox(id){boxEdit=id||null;$('bdH').textContent=id?'Rename box':'Add a box';$('bdN').value=id?boxes.find(b=>b.id===id).name:`Box ${boxes.length+1}`;$('bd').showModal();$('bdN').select()}
