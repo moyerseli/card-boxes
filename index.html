@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My card boxes</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c4161c'/%3E%3Crect x='9' y='5' width='14' height='20' rx='1.5' fill='%23ffd84a'/%3E%3Cpath d='M5 16h22v11H5z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110c);--ink:light-dark(#1d1510,#f6ece0);--dim:light-dark(#66574b,#bfae9d);--line:light-dark(#ddd2c6,#43352a);--soft:light-dark(#f6f0e8,#241b14);--red:light-dark(#c4161c,#d8343a);--link:light-dark(#b01117,#ff8c86);--blue:light-dark(#1b3f94,#9db8ff);--wood:light-dark(#cfa263,#513319);--grain:light-dark(#b98a4a66,#3a230f99);--gold:#ffd84a;--box:light-dark(#fdfbf7,#e9e0d3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{text-decoration:none;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+.plain{border-color:transparent;background:none;color:var(--link);padding-inline:8px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:repeating-linear-gradient(91deg,var(--grain) 0 2px,transparent 2px 9px,var(--grain) 9px 10px,transparent 10px 23px),var(--wood)}
+#gate form{width:min(420px,100%);display:grid;gap:14px}#gate label{display:grid;gap:3px;font-weight:600}#gate h1{justify-self:start;margin-bottom:8px}
+#gate p{background:var(--bg);border-radius:6px;padding:10px 12px}#gate .btn{justify-self:start}
+#cd{width:min(720px,calc(100vw - 16px));padding:14px}#stage{position:relative;width:fit-content;max-width:100%;margin:10px auto;background:#000;border-radius:6px;overflow:hidden;min-height:120px}
+#stage video{display:block;max-width:100%;max-height:66dvh}#guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #ffd84a;border-radius:8px;box-shadow:0 0 0 2000px #0007}#stage.hit #guide{background:#fffc}
+#cd .bar{flex-wrap:nowrap}
+</style>
+<section id="gate" hidden><form id="gF"><h1>My card boxes</h1><p id="gM" role="alert" hidden></p>
+<label for="gU">Apps Script link<input id="gU" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+<input type="text" name="username" value="my-cards" autocomplete="username" hidden>
+<label for="gP">Password<input id="gP" type="password" autocomplete="current-password" required></label><button class="btn go">Open my boxes</button></form></section>
+<div id="app" hidden>
+<style>
+header{background:repeating-linear-gradient(91deg,var(--grain) 0 2px,transparent 2px 9px,var(--grain) 9px 10px,transparent 10px 23px),var(--wood);padding-top:24px}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+h1{background:var(--red);color:var(--gold);font-size:clamp(30px,5vw,46px);line-height:1;font-weight:900;font-stretch:118%;padding:12px 18px 13px;border:3px solid #fff;border-radius:4px}
+.scan{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.scan label.w{display:grid;font-size:14px;font-weight:600;width:170px}
+.btn.go{border-color:#fff;font-size:17px;padding-inline:22px}.btn{position:relative}.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0}
+.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.scan .alt{font-size:17px;border-color:#fff}
+.shelf{display:flex;gap:18px;overflow-x:auto;padding:34px 4px 0;align-items:end}
+.bx{flex:none;width:148px;height:124px;padding:0;border:0;border-radius:0;background:none;display:block;position:relative;color:#1d1510;text-align:left;transition:transform .18s}
+.bx i{position:absolute;left:7px;right:7px;bottom:0;top:26px;background:linear-gradient(90deg,#0000 82%,#00000014),var(--box);box-shadow:5px 0 0 #00000026}
+.bx::before{content:"";position:absolute;left:0;right:0;top:8px;height:26px;background:var(--box);border-bottom:2px solid #0000002e;box-shadow:5px 0 0 #00000026;z-index:1}
+.bx span{position:absolute;z-index:2;left:18px;right:18px;top:46px;height:62px;border:2px solid #1b3f94;background:#fff;padding:5px 8px;display:grid;align-content:center;line-height:1.15}
+.bx b{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bx small{font-size:14px}
+.bx[aria-pressed=true]{transform:translateY(-14px)}.bx[aria-pressed=true] span{background:#c4161c;border-color:#c4161c;color:#fff}
+.bx.new i,.bx.new::before{background:none;box-shadow:none;border:0}.bx.new span{inset:26px 7px 0;height:auto;background:none;border:2px dashed currentColor;color:var(--ink);text-align:center}
+.plank{height:16px;background:light-dark(#8d602b,#2b1808);border-top:3px solid light-dark(#e2bd85,#74502d)}
+</style>
+<header>
+<div class="in top"><h1>My card boxes</h1>
+<div class="scan"><label class="w" for="into">New cards go in<select id="into"></select></label>
+<button class="btn go" id="camB">Scan with camera</button>
+<label class="btn alt">Choose photos<input id="pick" type="file" accept="image/*" multiple></label></div></div>
+<div class="in"><nav class="shelf" id="shelf" aria-label="Storage boxes"></nav></div>
+<div class="plank"></div>
+</header>
+<style>
+#msg{background:var(--soft);border-bottom:1px solid var(--line);padding-block:12px}
+#rev{background:var(--soft);padding-block:26px;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.r{display:grid;grid-template-columns:150px 1fr;gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}.r:last-child{border:0;padding-bottom:0}
+.pics{display:grid;gap:8px;align-content:start}.pics img{width:100%;border-radius:4px;display:block;background:var(--line)}
+.f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px}.f label{grid-column:span 2;font-size:14px;color:var(--dim);display:grid;gap:2px;align-content:start}
+.f .l{grid-column:span 4}.f .xl{grid-column:1/-1}.f input,.f select,.f textarea{color:var(--ink);font-size:16px}.f [id$=-player]{font-weight:700}
+.chk input{border-color:var(--red);border-style:dashed}.chk em{font-style:normal;color:var(--link)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.note{margin-bottom:10px}.dup{color:var(--link);font-weight:600;margin-top:12px}
+.wait{align-self:center;font-weight:600}.wait::after{content:"";display:block;margin-top:10px;height:4px;width:160px;background:linear-gradient(90deg,var(--line),var(--red),var(--line));background-size:200%;animation:s 1.4s linear infinite}@keyframes s{to{background-position:-200%}}
+@media(max-width:600px){.r{grid-template-columns:84px 1fr;gap:12px}.r .f label{grid-column:span 3}.r .f .xl,.r .f .l{grid-column:1/-1}}
+</style>
+<div id="msg" role="status" hidden><p class="in"></p></div>
+<section id="rev" hidden><div class="in"><div class="bar"><h2 id="revH"></h2><button class="go" id="keepAll">Keep all</button></div><div id="rows"></div></div></section>
+<style>
+main{padding-block:28px 72px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 190px auto auto;gap:10px;margin-block:16px 22px}
+.sub{color:var(--dim)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:26px 18px}
+.c{display:block;text-align:left;border:0;padding:0;background:none;font-weight:400;min-height:0;position:relative;line-height:1.3;align-self:start}
+.c .p{aspect-ratio:5/7;border-radius:5px;overflow:hidden;display:grid;place-items:center;background:light-dark(#1b3f94,#243f80);color:#fff;font-weight:900;font-size:44px;font-stretch:120%;box-shadow:0 2px 0 var(--line),0 6px 14px #0000001f;margin-bottom:10px}
+.c img{width:100%;height:100%;object-fit:cover;display:block}
+.c b{display:block;font-size:17px;font-weight:800}.c span{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}.c .q{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-weight:800;padding:2px 8px;border-radius:4px}
+.c[aria-pressed=true] .p{outline:4px solid var(--red);outline-offset:3px}
+#none{padding:48px 0;max-width:52ch}#none h3{font-size:22px;margin-bottom:6px}
+#more{margin:28px auto 0;display:flex}
+#sel{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--red);padding-block:12px;z-index:5}#sel .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#sel select{width:180px}
+@media(max-width:700px){.tools{grid-template-columns:1fr 1fr}.tools #q{grid-column:1/-1}.tools #sort{grid-column:1/-1}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}}
+dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:22px;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#120a04b0}
+#edB{display:grid;grid-template-columns:240px 1fr;gap:22px;margin-top:16px}@media(max-width:700px){#edB{grid-template-columns:1fr}#edB .pics{grid-template-columns:1fr 1fr}}
+#bd{width:min(420px,calc(100vw - 24px))}#bd label{display:grid;margin-block:14px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1510;color:#fff;border-radius:8px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}#toast button{background:none;border:0;color:var(--gold)}
+</style>
+<main class="in">
+<div class="bar"><div><h2 id="ttl">All cards</h2><p class="sub" id="cnt">Opening your boxes…</p></div><div id="bxA" hidden><button class="plain" id="ren">Rename box</button><button class="plain" id="rem">Remove box</button></div></div>
+<div class="tools"><input id="q" type="search" placeholder="Search player, set, year, team, number" aria-label="Search cards"><select id="sort" aria-label="Sort cards"><option value="new">Newest first</option><option value="player">Player A to Z</option><option value="yd">Year, newest</option><option value="ya">Year, oldest</option><option value="box">By box</option></select><button id="hand">Add by hand</button><button id="pickM" aria-pressed="false">Select</button></div>
+<div id="grid"></div><button id="more" hidden>Show more cards</button>
+<div id="none" hidden><h3></h3><p></p></div>
+<p style="margin-top:36px"><button class="plain" id="csv" style="padding-left:0">Download the full list</button> <a class="btn plain" id="sheet" target="_blank" rel="noopener" hidden>Open the Google Sheet</a> <button class="plain" id="out">Sign out</button></p>
+</main>
+<div id="sel" hidden><div class="in"><b id="selN"></b><select id="selB" aria-label="Move to box"></select><button class="go" id="selG">Move</button><button class="plain" id="selX">Done</button></div></div>
+<dialog id="ed" aria-labelledby="edH"><form id="edF"><h2 id="edH"></h2><div id="edB"></div><div class="act"><button class="go">Save card</button><button type="button" id="edC">Cancel</button><button type="button" class="plain" id="edD">Delete card</button></div></form></dialog>
+<dialog id="bd" aria-labelledby="bdH"><form id="bdF"><h2 id="bdH"></h2><label for="bdN">Name on the box<input id="bdN" maxlength="40" required autocomplete="off"></label><div class="act"><button class="go">Save box</button><button type="button" id="bdC">Cancel</button></div></form></dialog>
+<dialog id="cd" aria-labelledby="cdH"><div class="bar"><h2 id="cdH">Fill the frame with one card</h2><button id="cdX">Done</button></div><div id="stage"><video id="vid" playsinline muted></video><div id="guide"></div></div><div class="bar"><p class="sub" id="cdN" role="status"></p><button class="go" id="shot">Capture card</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=[['player','Player','l'],['year','Year'],['set','Set','l'],['number','Card number'],['variant','Insert or parallel'],['serial','Serial number'],['grade','Grade'],['team','Team'],['spot','Spot in the box'],['qty','Copies']];
+const READ=['player','year','set','number','variant','serial','grade','team'];
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+let cards=[],boxes=[],box='*',limit=120,picking=false,picked=new Set(),editing=null,boxEdit=null,loaded=false,pauseRead='';
+const active=new Set(),rowKeys=new Map(),full=new Map(),small=new Map();
+
+// The Google Sheet, through its Apps Script link
+let link=ls('link')||window.CARD_SITE?.script||'',token=ls('token')||'';
+async function api(a,d){let t;try{t=await(await fetch(link,{method:'POST',body:JSON.stringify({a,token,...d})})).text()}catch{throw{code:'unavailable'}}
+  let j;try{j=JSON.parse(t)}catch{throw{code:'bad_link'}}
+  if(j.error==='auth'){gate('Please sign in again.');throw{code:'auth'}}if(j.error)throw{code:j.error,message:j.message};return j}
+
+// Changes show at once, then go to the Sheet in small batches, in order
+const data={cards:new Map,boxes:new Map};let ops=[],timer=0,line=Promise.resolve(),waiting=0,edits=0;
+const sync=()=>{cards=[...data.cards.values()];boxes=[...data.boxes.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));draw()};
+function commit(coll,op,id,d){const m=data[coll];edits++;if(op==='delete')m.delete(id);else if(op==='set')m.set(id,{...d,id});else if(m.has(id))m.set(id,{...m.get(id),...d});else return Promise.resolve();
+  sync();waiting++;return new Promise((ok,no)=>{ops.push({o:{coll,op,id,data:d},ok,no});timer=timer||setTimeout(flush,120)}).finally(()=>waiting--)}
+function flush(){timer=0;const L=ops;ops=[];line=line.then(async()=>{const send=()=>api('write',{ops:L.map(x=>x.o)});
+  try{try{await send()}catch(e){if(e.code!=='unavailable'&&e.code!=='server')throw e;await new Promise(r=>setTimeout(r,1200));await send()}L.forEach(x=>x.ok())}
+  catch(e){L.forEach(x=>x.no(e));if(e.code!=='auth')say('That change was not saved. Check your connection and try again.');setTimeout(refresh,500)}})}
+addEventListener('beforeunload',e=>{if(waiting)e.preventDefault()});
+async function refresh(){if(waiting||!token)return;const n=edits;const j=await api('list');if(n!==edits)return;
+  for(const k of ['cards','boxes'])data[k]=new Map(j[k].map(x=>[x.id,x]));if(/^https:\/\/docs\.google\.com\//.test(j.sheet)){$('sheet').href=j.sheet;$('sheet').hidden=false}
+  loaded=true;const busy=document.activeElement?.closest?.('dialog');sync();if(!busy)ls('cache',JSON.stringify({cards:j.cards,boxes:j.boxes}))}
+addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!active.size)refresh().catch(()=>{})});
+const patch=(id,d)=>commit('cards','update',id,d),put=(id,d)=>commit('cards','set',id,d),drop=id=>commit('cards','delete',id);
+
+// Photos: small ones load as you scroll, full ones when needed. Small ones are kept in this browser.
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+const jpg=d=>'data:image/jpeg;base64,'+String(d).replace(/[^A-Za-z0-9+/=]/g,'');
+const idb=new Promise(ok=>{try{const q=indexedDB.open('card-boxes',1);q.onupgradeneeded=()=>q.result.createObjectStore('t');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
+const kv=(mode,f)=>idb.then(d=>d&&new Promise(ok=>{const q=f(d.transaction('t',mode).objectStore('t'));q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})).catch(()=>null);
+let want=new Set,wt=0,wb=false;
+const see=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){see.unobserve(x.target);want.add(x.target.dataset.t)}if(want.size&&!wt)wt=setTimeout(fetchSmall,80)},{rootMargin:'300px'});
+async function fetchSmall(){wt=0;if(wb)return;wb=true;try{while(want.size){const ids=[...want].slice(0,24);ids.forEach(i=>want.delete(i));const need=[];
+  for(const i of ids){const v=await kv('readonly',s=>s.get(i));v?small.set(i,v):need.push(i)}fill();
+  if(need.length){const j=await api('thumbs',{ids:need});for(const [i,v] of Object.entries(j.thumbs))if(v){small.set(i,v);kv('readwrite',s=>s.put(v,i))}fill()}}}catch{}wb=false}
+const fill=()=>document.querySelectorAll('img[data-t]').forEach(e=>{const v=small.get(e.dataset.t);if(v){e.src=jpg(v);e.removeAttribute('data-t')}});
+const getFull=id=>{if(!full.has(id)){const p=api('photo',{id}).then(j=>jpg(j.data));full.set(id,p);p.catch(()=>full.delete(id))}return full.get(id)};
+const hydrate=root=>{root.querySelectorAll('img[data-t]').forEach(e=>see.observe(e));root.querySelectorAll('img[data-f]').forEach(e=>{getFull(e.dataset.f).then(u=>e.src=u,()=>{});e.removeAttribute('data-f')})};
+const thumb=id=>small.has(id)?`src="${jpg(small.get(id))}"`:`data-t="${h(id)}"`;
+const say=t=>{$('msg').hidden=!t;$('msg').firstChild.textContent=t||''};
+const nb=c=>boxes.find(b=>b.id===c.box);
+const kept=()=>cards.filter(c=>c.status==='kept');
+const pend=()=>cards.filter(c=>c.status!=='kept').sort((a,b)=>a.added-b.added);
+const qty=c=>Math.max(1,parseInt(c.qty)||1);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const key=c=>['player','year','set','number','variant','serial','grade'].map(k=>norm(c[k])).join('|');
+const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+// Photos
+const img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function shrink(u,max,q){const i=await img(u),s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',q))}
+async function store(file){const u=URL.createObjectURL(file);let b,t;try{b=await shrink(u,1400,.84);t=await shrink(u,340,.72)}catch{throw{photo:1}}finally{URL.revokeObjectURL(u)}
+  const id=uid(),th=await b64(t),d=await b64(b);await api('upload',{id,data:d,thumb:th});small.set(id,th);kv('readwrite',s=>s.put(th,id));full.set(id,Promise.resolve(jpg(d)));return id}
+const freePhoto=ids=>{const L=ids.filter(p=>p&&!cards.some(c=>c.photo===p||c.back===p));if(L.length)api('forget',{ids:L}).catch(()=>{})};
+
+const WHY={no_key:'No Gemini key is set, so cards cannot be read yet. In the Google Sheet, use Card site > Change Gemini key.',bad_key:'Google did not accept the Gemini key. In the Google Sheet, use Card site > Change Gemini key.',rate_limited:'The free Gemini limit is used up for now. Your photos are saved, so press "Read again" later.'};
+
+async function read(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  try{
+    if(pauseRead)throw{code:pauseRead};
+    const ims=await Promise.all([c.photo,c.back].filter(Boolean).map(p=>getFull(p).then(u=>u.split(',')[1])));
+    const out=await api('read',{images:ims});
+    const list=(Array.isArray(out?.cards)?out.cards:[]).filter(x=>x&&typeof x==='object').slice(0,c.back?1:30);
+    const now=cards.find(x=>x.id===id);if(!now)return;
+    if(!list.length)return void await patch(id,{status:'review',problem:'No card found in this photo. Type it in, or discard it and try a closer shot.',readAt:Date.now()});
+    const tidy=x=>{const o={};for(const k of READ)o[k]=typeof x[k]==='string'||typeof x[k]==='number'?String(x[k]).slice(0,120):'';o.guessed=(Array.isArray(x.guessed)?x.guessed:[]).filter(k=>READ.includes(k)&&o[k]);o.where=list.length>1?String(x.where||'').slice(0,40):'';return o};
+    const first=tidy(list[0]),mine=now.touched||[];for(const k of READ)if(mine.includes(k)||(!first[k]&&now[k]))delete first[k];
+    await patch(id,{...first,status:'review',problem:'',readAt:Date.now()});
+    for(const [n,x] of list.slice(1).entries())await put(uid(),{...tidy(x),photo:c.photo,back:'',box:c.box,spot:'',qty:1,notes:'',status:'review',problem:'',touched:[],readAt:Date.now(),added:c.added+(n+1)/100});
+  }catch(e){
+    if(WHY[e?.code])pauseRead=e.code;
+    await patch(id,{status:'review',problem:WHY[e?.code]||'This one could not be read. Press "Read again", or type it in.',readAt:Date.now()}).catch(()=>{});
+  }
+}
+// Two readers share one queue
+const queue=[];let readers=0;
+function enqueue(id){active.add(id);queue.push(id);while(readers<2&&queue.length){readers++;run()}}
+async function run(){while(queue.length){const id=queue.shift();await read(id);active.delete(id);review()}readers--}
+function again(id){pauseRead='';active.add(id);patch(id,{status:'reading',problem:''}).then(()=>enqueue(id),()=>active.delete(id))}
+
+async function scan(files,live){
+  files=[...files];if(!files.length)return;
+  pauseRead='';let bad=0,n=0;const into=$('into').value;
+  for(const f of files){n++;if(!live)say(`Saving photo ${n} of ${files.length}…`);
+    try{const photo=await store(f),id=uid(),d={photo,back:'',box:into,spot:'',qty:1,notes:'',status:'reading',problem:'',touched:[],guessed:[],where:'',added:Date.now()+n/1000};for(const k of READ)d[k]='';
+      active.add(id);await put(id,d);enqueue(id)}
+    catch(e){bad++;if(e.code==='auth')return}}
+  if(!live||bad)say(bad?`${plural(bad,'photo')} could not be opened or saved. JPEG and PNG photos work best.`:'');
+  if(!live&&bad<files.length)$('rev').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function addBack(id,file){if(!file)return;
+  try{say('Saving the back…');const old=cards.find(c=>c.id===id)?.back,back=await store(file);pauseRead='';active.add(id);await patch(id,{back,status:'reading',problem:''});say('');enqueue(id);if(old)setTimeout(()=>freePhoto([old]),1500)}catch{active.delete(id);say('That photo could not be opened or saved.')}}
+
+// Fields
+const boxOpts=v=>`<option value="">No box yet</option>`+boxes.map(b=>`<option value="${h(b.id)}"${b.id===v?' selected':''}>${h(b.name)}</option>`).join('');
+const fields=(c,p)=>`<div class="f">`+F.map(([k,l,w])=>{const g=(c.guessed||[]).includes(k)&&!(c.touched||[]).includes(k);return `<label class="${w||''}${g?' chk':''}" for="${p}-${k}"><span>${l}${g?' <em>(best guess)</em>':''}</span><input id="${p}-${k}" name="${k}" value="${h(k==='qty'?qty(c):c[k])}" autocomplete="off" ${k==='qty'?'type="number" min="1" inputmode="numeric"':''}></label>`}).join('')+`<label for="${p}-box">Box<select id="${p}-box" name="box">${boxOpts(c.box)}</select></label><label class="l" for="${p}-notes">Notes<input id="${p}-notes" name="notes" value="${h(c.notes)}" autocomplete="off"></label></div>`;
+const grab=el=>{const o={};el.querySelectorAll('[name]').forEach(e=>o[e.name]=e.name==='qty'?Math.max(1,parseInt(e.value)||1):e.value.trim());return o};
+const pics=c=>[c.photo,c.back].filter(Boolean).map((p,i)=>`<img ${small.has(p)?thumb(p):''} data-f="${h(p)}" alt="${i?'Back':'Front'} of card">`).join('');
+
+// Review list
+function dupOf(c){return c.player&&kept().find(k=>k.id!==c.id&&key(k)===key(c))}
+function review(){
+  const list=pend(),R=$('rows'),done=list.filter(c=>c.status==='review'&&c.player);
+  $('rev').hidden=!list.length;const busy=list.filter(c=>c.status==='reading'&&active.has(c.id)).length;
+  $('revH').textContent=busy?`Reading ${plural(busy,'card')}…`:`Check ${plural(list.length,'new card')}`;$('keepAll').hidden=done.length<2;
+  const ids=new Set(list.map(c=>c.id));[...R.children].forEach(e=>{if(!ids.has(e.dataset.id)){rowKeys.delete(e.dataset.id);e.remove()}});
+  list.forEach((c,i)=>{
+    const wait=c.status==='reading'&&active.has(c.id),k=JSON.stringify([wait,c.status,c.photo,c.back,c.readAt,c.problem,boxes.map(b=>[b.id,b.name])]);
+    let e=[...R.children].find(x=>x.dataset.id===c.id);
+    if(!e){e=document.createElement('div');e.className='r';e.dataset.id=c.id}
+    if(R.children[i]!==e)R.insertBefore(e,R.children[i]||null);
+    if(rowKeys.get(c.id)!==k){rowKeys.set(c.id,k);
+      e.innerHTML=`<div class="pics">${pics(c)}</div>`+(wait?`<p class="wait">Reading the card…</p>`:`<div>${c.problem?`<p class="note">${h(c.problem)}</p>`:c.where?`<p class="note">Card at ${h(c.where)} in the photo</p>`:''}${fields(c,c.id)}<p class="dup" hidden></p><div class="act"><button class="go" data-a="keep">Keep card</button><button data-a="more" hidden>Add to copies</button><label class="btn">${c.back?'Replace back':'Add the back'}<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label><button data-a="again">Read again</button><button class="plain" data-a="toss">Discard</button></div></div>`);hydrate(e)}
+    else if(!wait)e.querySelectorAll('[name]').forEach(x=>{const v=String(x.name==='qty'?qty(c):c[x.name]??'');if(x!==document.activeElement&&x.value!==v)x.value=v});
+    const d=e.querySelector('.dup');if(d){const m=dupOf(c);d.hidden=!m;e.querySelector('[data-a=more]').hidden=!m;if(m)d.textContent=`You already have ${plural(qty(m),'copy').replace('copys','copies')} of this card in ${nb(m)?.name||'no box yet'}.`}
+  });
+}
+$('rows').addEventListener('change',e=>{const id=e.target.closest('.r').dataset.id,t=e.target;if(t.dataset.back!==undefined)return addBack(id,t.files[0]);
+  const c=cards.find(x=>x.id===id),v=t.name==='qty'?Math.max(1,parseInt(t.value)||1):t.value.trim();patch(id,{[t.name]:v,touched:[...new Set([...(c.touched||[]),t.name])]}).catch(()=>{})});
+const keepRow=e=>{const id=e.dataset.id,d=grab(e);if(!d.player)return e.querySelector('[name=player]').focus(),say('Add a player name before keeping this card.');say('');return patch(id,{...d,status:'kept',problem:''}).catch(()=>{})};
+$('rows').addEventListener('click',async ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;const e=ev.target.closest('.r'),id=e.dataset.id,c=cards.find(x=>x.id===id);
+  if(a==='keep')keepRow(e);if(a==='again')again(id);if(a==='toss')bin(c,'Card discarded');
+  if(a==='more'){const m=dupOf(c);if(m){const n=qty(grab(e));try{await patch(m.id,{qty:qty(m)+n});await drop(id);setTimeout(()=>freePhoto([c.photo,c.back]),1500)}catch{}}}});
+$('keepAll').onclick=()=>[...$('rows').children].forEach(e=>{if(e.querySelector('[name=player]')?.value.trim())keepRow(e)});
+
+// Undo
+let undo,tt;function toast(t,un,fin){clearTimeout(tt);undo?.fin?.();undo={un,fin};$('toast').firstChild.textContent=t;$('toast').hidden=false;tt=setTimeout(()=>{$('toast').hidden=true;undo?.fin?.();undo=null},8000)}
+$('toast').lastChild.onclick=()=>{clearTimeout(tt);$('toast').hidden=true;undo?.un();undo=null};
+function bin(c,t){const {id,...d}=c;drop(id).then(()=>toast(t,()=>put(id,d).catch(()=>{}),()=>freePhoto([c.photo,c.back])),()=>{})}
+
+// Shelf and grid
+function shelf(){const n={},un=k=>nb(k)?k.box:'';let all=0;kept().forEach(c=>{n[un(c)]=(n[un(c)]||0)+qty(c);all+=qty(c)});
+  if(box!=='*'&&box!==''&&!boxes.some(b=>b.id===box)&&loaded)box='*';
+  const t=(id,name,x)=>`<button class="bx" data-b="${h(id)}" aria-pressed="${box===id}"><i></i><span><b>${h(name)}</b><small>${plural(x||0,'card')}</small></span></button>`,L=$('shelf').scrollLeft;
+  $('shelf').innerHTML=t('*','All cards',all)+boxes.map(b=>t(b.id,b.name,n[b.id])).join('')+(n['']&&boxes.length?t('','No box yet',n['']):'')+`<button class="bx new" id="newB"><span><b>Add a box</b></span></button>`;$('shelf').scrollLeft=L;
+  for(const [i,v] of [['into',$('into').value||ls('into')||''],['selB',$('selB').value]])if(document.activeElement!==$(i))$(i).innerHTML=boxOpts(v)}
+function view(){const w=norm($('q').value).split(' ').filter(Boolean),s=$('sort').value,bn=c=>nb(c)?.name||'\uffff',by=(a,b)=>norm(a.player).localeCompare(norm(b.player));
+  return kept().filter(c=>(box==='*'||(nb(c)?c.box:'')===box)&&(!w.length||(t=>w.every(x=>t.includes(x)))(norm([...F.map(f=>c[f[0]]),c.notes,nb(c)?.name].join(' ')))))
+   .sort((a,b)=>s==='player'?by(a,b)||(+b.year||0)-(+a.year||0):s==='yd'?(parseInt(b.year)||0)-(parseInt(a.year)||0)||by(a,b):s==='ya'?(parseInt(a.year)||9999)-(parseInt(b.year)||9999)||by(a,b):s==='box'?bn(a).localeCompare(bn(b),undefined,{numeric:true})||String(a.spot||'').localeCompare(String(b.spot||''),undefined,{numeric:true})||by(a,b):b.added-a.added)}
+function grid(){const v=view(),n=v.reduce((a,c)=>a+qty(c),0),real=boxes.find(b=>b.id===box);
+  $('ttl').textContent=box==='*'?'All cards':real?.name||'No box yet';$('bxA').hidden=!real;
+  if(loaded)$('cnt').textContent=`${plural(n,'card')}, ${plural(new Set(v.map(c=>norm(c.player))).size,'player')}`;
+  $('grid').innerHTML=v.slice(0,limit).map(c=>`<button class="c" data-id="${h(c.id)}" ${picking?`aria-pressed="${picked.has(c.id)}"`:''}><div class="p">${c.photo?`<img ${thumb(c.photo)} alt="">`:h(String(c.player).split(/\s+/).map(x=>x[0]).join('').slice(0,3))}</div>${qty(c)>1?`<span class="q" style="color:#fff">×${qty(c)}</span>`:''}<b>${h(c.player)}</b><span>${h([c.year,c.set,c.number&&'#'+c.number].filter(Boolean).join(' '))}</span>${c.variant||c.serial||c.grade?`<span>${h([c.variant,c.serial,c.grade].filter(Boolean).join(', '))}</span>`:''}<span>${h([nb(c)?.name||'No box yet',c.spot].filter(Boolean).join(', '))}</span></button>`).join('');
+  hydrate($('grid'));$('more').hidden=v.length<=limit;const N=$('none');N.hidden=!loaded||v.length>0;
+  if(!N.hidden){const q=$('q').value.trim();N.children[0].textContent=q?'No cards match that search':kept().length?'This box is empty':'No cards yet';N.children[1].textContent=q?'Try just the last name, or the year.':kept().length?'Pick this box under “New cards go in”, then scan.':'Press “Scan cards” and choose photos. One card per photo reads best, and a page of nine works too.'}
+  $('sel').hidden=!picking;$('selN').textContent=plural(picked.size,'card')+' selected';$('pickM').setAttribute('aria-pressed',picking);$('pickM').textContent=picking?'Stop selecting':'Select'}
+const draw=()=>{shelf();grid();review()};
+
+$('shelf').onclick=e=>{const b=e.target.closest('.bx');if(!b)return;if(b.id==='newB')return openBox();box=b.dataset.b;limit=120;if(boxes.some(x=>x.id===box)){$('into').value=box;ls('into',box)}shelf();grid()};
+$('into').onchange=()=>ls('into',$('into').value);
+$('q').oninput=()=>{limit=120;grid()};$('sort').onchange=()=>{ls('sort',$('sort').value);grid()};if(ls('sort'))$('sort').value=ls('sort');
+$('more').onclick=()=>{limit+=120;grid()};
+$('pick').onchange=e=>{const f=[...e.target.files];e.target.value='';scan(f)};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();scan([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))});
+$('pickM').onclick=()=>{picking=!picking;picked.clear();grid()};$('selX').onclick=()=>{picking=false;picked.clear();grid()};
+$('selG').onclick=async()=>{const to=$('selB').value,L=[...picked].map(i=>cards.find(c=>c.id===i)).filter(Boolean),was=L.map(c=>[c.id,c.box]);if(!L.length)return;picking=false;picked.clear();grid();
+  try{await Promise.all(L.map(c=>patch(c.id,{box:to})));toast(`${plural(L.length,'card')} moved`,()=>was.forEach(([i,b])=>patch(i,{box:b}).catch(()=>{})))}catch{}};
+$('grid').onclick=e=>{const id=e.target.closest('.c')?.dataset.id;if(!id)return;if(picking){picked.has(id)?picked.delete(id):picked.add(id);return grid()}openCard(id)};
+
+// Card dialog
+function openCard(id,vals){const c=id?cards.find(x=>x.id===id):{box:$('into').value,qty:1};if(!c)return;editing=id||'new';$('edH').textContent=id?c.player:'Add a card by hand';$('edD').hidden=!id;
+  $('edB').innerHTML=(c.photo?`<div class="pics">${pics(c)}</div>`:'')+fields({...c,...vals},'ed');hydrate($('edB'));$('edB').style.gridTemplateColumns=c.photo?'':'1fr';if(!$('ed').open)$('ed').showModal()}
+$('hand').onclick=()=>openCard();$('edC').onclick=()=>$('ed').close();$('ed').onclose=()=>editing=null;
+$('edD').onclick=()=>{const c=cards.find(x=>x.id===editing);$('ed').close();if(c)bin(c,'Card deleted')};
+$('edF').onsubmit=async e=>{e.preventDefault();const d=grab($('edB')),id=editing;if(!d.player)return $('ed-player').focus();
+  try{if(id==='new')await put(uid(),{...d,photo:'',back:'',status:'kept',problem:'',touched:[],guessed:[],where:'',added:Date.now()});
+  else{const c=cards.find(x=>x.id===id);await patch(id,{...d,guessed:(c?.guessed||[]).filter(k=>d[k]===c[k])})}$('ed').close()}catch{$('edH').textContent='Not saved. Please try again.'}};
+
+// Box dialog
+function openBox(id){boxEdit=id||null;$('bdH').textContent=id?'Rename box':'Add a box';$('bdN').value=id?boxes.find(b=>b.id===id).name:`Box ${boxes.length+1}`;$('bd').showModal();$('bdN').select()}
+$('ren').onclick=()=>openBox(box);$('bdC').onclick=()=>$('bd').close();
+$('bdF').onsubmit=async e=>{e.preventDefault();const name=$('bdN').value.trim();if(!name)return;const id=boxEdit||uid();
+  try{if(boxes.some(b=>b.id!==id&&b.name.toLowerCase()===name.toLowerCase()))return $('bdH').textContent='You already have a box with that name';await commit('boxes',boxEdit?'update':'set',id,boxEdit?{name}:{name,added:Date.now()});if(!boxEdit){ls('into',id);if([...$('into').options].some(o=>o.value===id))$('into').value=id}$('bd').close()}catch{$('bdH').textContent='Not saved. Please try again.'}};
+$('rem').onclick=()=>{const b=boxes.find(x=>x.id===box);if(!b)return;const {id,...d}=b,L=cards.filter(c=>c.box===id).map(c=>c.id);Promise.all([...L.map(i=>patch(i,{box:''})),commit('boxes','delete',id)]).then(()=>toast(`${b.name} removed, its cards are kept`,()=>{commit('boxes','set',id,d).catch(()=>{});L.forEach(i=>patch(i,{box:id}).catch(()=>{}))}),()=>{})};
+
+// Export
+$('csv').onclick=()=>{
+  const q=s=>{s=String(s??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[[...F.map(f=>f[1]),'Box','Notes'],...kept().map(c=>[...F.map(f=>f[0]==='qty'?qty(c):c[f[0]]),nb(c)?.name||'',c.notes])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='my-cards.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+// Live camera: capture card after card, each cropped to the frame
+let cam=null,shots=0;
+const frame=()=>{const v=$('vid'),H=Math.min(v.clientHeight*.92,v.clientWidth*.92*1.4);$('guide').style.height=H+'px';$('guide').style.width=H/1.4+'px'};
+$('camB').onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia)return say('This browser has no camera access. Use “Choose photos”.');
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1440}}})}catch(e){return say(e.name==='NotAllowedError'?'The camera is blocked for this site. Allow it in your browser, or use “Choose photos”.':'No camera was found. Use “Choose photos”.')}
+  shots=0;$('cdN').textContent='Going into '+(boxes.find(b=>b.id===$('into').value)?.name||'no box yet');$('vid').srcObject=cam;$('cd').showModal();await $('vid').play().catch(()=>{});frame();$('shot').focus()};
+addEventListener('resize',frame);$('vid').onresize=frame;
+$('shot').onclick=()=>{const v=$('vid'),k=v.videoWidth/v.clientWidth;if(!v.videoWidth)return;const w=Math.min(v.videoWidth,$('guide').clientWidth*k*1.05),H=Math.min(v.videoHeight,$('guide').clientHeight*k*1.05),c=document.createElement('canvas');c.width=w;c.height=H;
+  c.getContext('2d').drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-H)/2,w,H,0,0,w,H);$('stage').classList.add('hit');setTimeout(()=>$('stage').classList.remove('hit'),120);
+  c.toBlob(b=>{if(b){$('cdN').textContent=plural(++shots,'card')+' captured. Next card.';scan([b],true)}},'image/jpeg',.92)};
+$('cdX').onclick=()=>$('cd').close();$('cd').onclose=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null;if(shots)$('rev').scrollIntoView({block:'start'})};
+
+// Sign-in
+const GM={wrong_password:'That password is not right.',locked:'Too many wrong tries. Wait ten minutes, then try again.',not_set_up:'The Sheet is not set up yet. In the Google Sheet, use Card site > Set up.',bad_link:'That link did not answer. Check that the web app is deployed with access set to “Anyone”.',unavailable:'Could not reach that link. Check it, and your connection.'};
+function gate(m){token='';ls('token','');$('app').hidden=true;$('gate').hidden=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('gM').hidden=!m;$('gM').textContent=m||'';$('gU').value=link;$('gU').parentElement.hidden=!!window.CARD_SITE?.script}
+$('gF').onsubmit=async e=>{e.preventDefault();const b=$('gF').querySelector('button'),fail=c=>{$('gM').hidden=false;$('gM').textContent=GM[c]||'Something went wrong. Please try again.'};
+  link=window.CARD_SITE?.script||$('gU').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(link)&&!window.CARD_SITE?.test)return fail('bad_link');
+  b.disabled=true;b.textContent='Opening…';try{const j=await api('login',{password:$('gP').value});token=j.token;ls('token',token);ls('link',link);$('gP').value='';open()}catch(x){fail(x.code)}b.disabled=false;b.textContent='Open my boxes'};
+$('out').onclick=()=>{if(waiting)return say('Still saving. Try again in a moment.');ls('cache','');kv('readwrite',s=>s.clear());small.clear();full.clear();data.cards.clear();data.boxes.clear();loaded=false;sync();gate()};
+async function open(){$('gate').hidden=true;$('app').hidden=false;say('');
+  try{const c=JSON.parse(ls('cache'));if(c)for(const k of ['cards','boxes'])data[k]=new Map(c[k].map(x=>[x.id,x]))}catch{}
+  sync();const slow=setTimeout(()=>say('Your cards are taking a while to load. They are still saved.'),10000);
+  try{await refresh();say('')}catch(e){if(e.code!=='auth')say(data.cards.size?'Could not reach the Google Sheet, so this list may be out of date. Reload to try again.':'Could not reach the Google Sheet. Reload to try again.')}clearTimeout(slow)}
+if(link&&token)open();else gate();
+}
+</script>
+</body>
+</html>
