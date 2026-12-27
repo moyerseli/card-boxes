@@ -18,3 +18,4 @@ A private tracker for a baseball card collection. The page is hosted on GitHub P
 - Cards typed straight into the Cards tab show up on the site. Do not edit the hidden columns.
 - Every scanned card needs a front and a back. With "Choose photos", take or name the photos in the order front, back, front, back.
 - "Scan a table" reads many cards from two photos: all the fronts, then the same cards flipped in place.
+- "Scan with camera" finds each card, straightens it and takes the picture by itself. Choose "Front only" there for commons. The edge finding uses OpenCV (Apache 2.0, in `vendor/`).

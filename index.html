@@ -28,9 +28,16 @@ h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15;font-weight:800}
 #gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:repeating-linear-gradient(91deg,var(--grain) 0 2px,transparent 2px 9px,var(--grain) 9px 10px,transparent 10px 23px),var(--wood)}
 #gate form{width:min(420px,100%);display:grid;gap:14px}#gate label{display:grid;gap:3px;font-weight:600}#gate h1{justify-self:start;margin-bottom:8px}
 #gate p{background:var(--bg);border-radius:6px;padding:10px 12px}#gate .btn{justify-self:start}
-#cd{width:min(720px,calc(100vw - 16px));padding:14px}#stage{position:relative;width:fit-content;max-width:100%;margin:10px auto;background:#000;border-radius:6px;overflow:hidden;min-height:120px}
-#stage video{display:block;max-width:100%;max-height:66dvh}#guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #ffd84a;border-radius:8px;box-shadow:0 0 0 2000px #0007}#stage.hit #guide{background:#fffc}#held{position:absolute;left:10px;top:10px;width:19%;max-width:110px;border:3px solid #fff;border-radius:5px;box-shadow:0 2px 10px #000a}
-#cd .bar{flex-wrap:nowrap}
+#cd{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#17110c;color:#f6ece0;color-scheme:dark;overflow:hidden}
+#cd[open]{display:flex;flex-direction:column;gap:10px}.top2{display:flex;gap:10px;align-items:end;justify-content:space-between}.top2 p{flex:1;align-self:center;font-weight:600}.top2 label{font-size:14px;width:170px}#cd button:not(.go),#cd select{background:#2b2018;border-color:#5b4838;color:#f6ece0}
+#stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#000}#stage video{max-width:100%;max-height:100%;display:block}
+#guide{position:absolute;border:3px solid #ffd84a;border-radius:8px}#poly{position:absolute;overflow:visible;pointer-events:none}#poly polygon{fill:#ffd84a2e;stroke:#ffd84a;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}#poly.steady polygon{fill:#ffffff45;stroke:#fff}
+#stage.hit::after{content:"";position:absolute;inset:0;background:#fffb}
+#cdH{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#17110ce6;padding:9px 18px;border-radius:8px;font-size:20px;text-align:center;width:max-content;max-width:92%}
+#held{position:absolute;left:12px;top:12px;width:17%;max-width:104px;border:3px solid #fff;border-radius:5px}
+#strip{display:flex;gap:10px;overflow-x:auto;flex:none}#strip:empty{display:none}#strip div{flex:none;width:82px;font-size:13px;line-height:1.2}#strip img{width:82px;height:104px;object-fit:cover;border-radius:4px;display:block;margin-bottom:4px}#strip b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cd .act{margin:0;flex:none}#cd #shot{flex:1}
+@media(orientation:landscape) and (max-height:520px){#strip{display:none!important}}
 </style>
 <section id="gate" hidden><form id="gF"><h1>My card boxes</h1><p id="gM" role="alert" hidden></p>
 <label for="gU">Apps Script link<input id="gU" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
@@ -119,10 +126,14 @@ dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:
 <ol><li>Lay the cards out upright, not touching. Up to about 12 reads best.</li><li>Take a photo of all the fronts from straight above.</li><li>Flip each card over in the same spot, then take a photo of all the backs.</li></ol>
 <div class="two"><label class="slot"><span>Photo of the fronts</span><input id="tF" type="file" accept="image/*"></label><label class="slot"><span>Photo of the backs</span><input id="tK" type="file" accept="image/*"></label></div>
 <p id="tS" role="status" hidden></p><div class="act"><button class="go" id="tG" disabled>Read the table</button><button id="tX">Cancel</button></div></dialog>
-<dialog id="cd" aria-labelledby="cdH"><div class="bar"><h2 id="cdH">Front of the card</h2><button id="cdX">Done</button></div><div id="stage"><video id="vid" playsinline muted></video><div id="guide"></div><img id="held" alt="Front, already captured" hidden></div><div class="bar"><p class="sub" id="cdN" role="status"></p><div class="act" style="margin:0;justify-content:end"><button id="redo" hidden>Retake front</button><button class="go" id="shot">Capture front</button></div></div></dialog>
+<dialog id="cd" aria-labelledby="cdH"><div class="top2"><p id="cdN"></p><label for="sides">Scan<select id="sides"><option value="both">Front and back</option><option value="front">Front only, faster</option></select></label><button id="cdX">Done</button></div>
+<div id="stage"><video id="vid" playsinline muted></video><div id="guide"></div><svg id="poly" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg><img id="held" alt="Front, already captured" hidden><h2 id="cdH" role="status"></h2></div>
+<div id="strip" aria-label="Scanned just now"></div>
+<div class="act"><button id="auto" aria-pressed="true">Auto capture: on</button><button id="redo" hidden>Retake front</button><button class="go" id="shot">Capture</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 </div>
 <script src="config.js"></script>
+<script src="card-finder.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -175,6 +186,7 @@ const pend=()=>cards.filter(c=>c.status!=='kept').sort((a,b)=>a.added-b.added);
 const qty=c=>Math.max(1,parseInt(c.qty)||1);
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const key=c=>['player','year','set','number','variant','serial','grade'].map(k=>norm(c[k])).join('|');
+const whole=c=>!!c.back||(c.touched||[]).includes('_front');
 const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -190,7 +202,7 @@ const WHY={no_key:'No Gemini key is set, so cards cannot be read yet. In the Goo
 
 const tidy=(x,many)=>{const o={};for(const k of READ)o[k]=typeof x[k]==='string'||typeof x[k]==='number'?String(x[k]).slice(0,120):'';o.guessed=(Array.isArray(x.guessed)?x.guessed:[]).filter(k=>READ.includes(k)&&o[k]);o.where=many?String(x.where||'').slice(0,40):'';return o};
 async function identify(c){const ims=await Promise.all([c.photo,c.back].filter(Boolean).map(p=>getFull(p).then(u=>u.split(',')[1])));const out=await api('read',{images:ims});
-  return(Array.isArray(out?.cards)?out.cards:[]).filter(x=>x&&typeof x==='object').slice(0,c.back?1:30).map((x,_,L)=>tidy(x,L.length>1))}
+  return(Array.isArray(out?.cards)?out.cards:[]).filter(x=>x&&typeof x==='object').slice(0,whole(c)?1:30).map((x,_,L)=>tidy(x,L.length>1))}
 // Pictures of the same card from around the web, to compare by eye
 const webLink=c=>'https://www.google.com/search?udm=2&q='+encodeURIComponent([c.year,c.set,c.player,c.variant,c.number&&'#'+c.number,c.grade,'card'].filter(Boolean).join(' '));
 async function read(id){
@@ -219,10 +231,10 @@ function pairUp(files){const L=[...files].map((f,i)=>[f,i]).sort((a,b)=>a[0].nam
 // A card is read once, when both sides are in. A front alone waits for its back.
 async function scan(pairs,live){
   if(!pairs.length)return;pauseRead='';let bad=0,alone=0,n=0;const into=$('into').value;
-  for(const [front,rear] of pairs){n++;if(!live)say(`Saving card ${n} of ${pairs.length}…`);
+  for(const [front,rear,given,single] of pairs){n++;if(!live)say(`Saving card ${n} of ${pairs.length}…`);
     try{const photo=await store(front);let back='';if(rear)try{back=await store(rear)}catch(e){if(e.code==='auth')throw e;bad++}
-      const id=uid(),d={photo,back,box:into,spot:'',qty:1,notes:'',status:back?'reading':'front',problem:'',touched:[],guessed:[],where:'',added:Date.now()+n/1000};for(const k of READ)d[k]='';
-      if(back)active.add(id);else alone++;await put(id,d);if(back)enqueue(id)}
+      const id=given||uid(),ready=back||single,d={photo,back,box:into,spot:'',qty:1,notes:'',status:ready?'reading':'front',problem:'',touched:single?['_front']:[],guessed:[],where:'',added:Date.now()+n/1000};for(const k of READ)d[k]='';
+      if(ready)active.add(id);else alone++;await put(id,d);if(ready)enqueue(id)}
     catch(e){bad++;if(e.code==='auth')return}}
   if(!live||bad||alone)say([bad&&`${plural(bad,'photo')} could not be opened or saved.`,alone&&`${plural(alone,'card')} still ${alone===1?'needs':'need'} a photo of the back.`].filter(Boolean).join(' '));
   if(!live&&bad<pairs.length)$('rev').scrollIntoView({behavior:'smooth',block:'start'});
@@ -239,7 +251,7 @@ const pics=c=>[c.photo,c.back].filter(Boolean).map((p,i)=>`<img ${small.has(p)?t
 // Review list
 function dupOf(c){return c.player&&kept().find(k=>k.id!==c.id&&key(k)===key(c))}
 function review(){
-  const list=pend(),R=$('rows'),done=list.filter(c=>c.status==='review'&&c.player&&c.back);
+  const list=pend(),R=$('rows'),done=list.filter(c=>c.status==='review'&&c.player&&whole(c));
   $('rev').hidden=!list.length;const busy=list.filter(c=>c.status==='reading'&&active.has(c.id)).length;
   $('revH').textContent=busy?`Reading ${plural(busy,'card')}…`:`Check ${plural(list.length,'new card')}`;$('keepAll').hidden=done.length<2;
   const ids=new Set(list.map(c=>c.id));[...R.children].forEach(e=>{if(!ids.has(e.dataset.id)){rowKeys.delete(e.dataset.id);e.remove()}});
@@ -249,7 +261,7 @@ function review(){
     if(!e){e=document.createElement('div');e.className='r';e.dataset.id=c.id}
     if(R.children[i]!==e)R.insertBefore(e,R.children[i]||null);
     if(rowKeys.get(c.id)!==k){rowKeys.set(c.id,k);
-      e.innerHTML=`<div class="pics">${pics(c)}</div>`+(wait?`<p class="wait">Reading the card…</p>`:c.status==='front'?`<div style="align-self:center"><p><b>Now add the back.</b> The card is read once both sides are in.</p><div class="act"><label class="btn go">Add the back<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label><button class="plain" data-a="toss">Discard</button></div></div>`:`<div>${c.problem?`<p class="note">${h(c.problem)}</p>`:c.where?`<p class="note">Card at ${h(c.where)} in the photo</p>`:''}${fields(c,c.id)}<p class="dup" hidden></p>${c.back?'':'<p class="dup nb">Add a photo of the back to keep this card.</p>'}<div class="act">${c.back?'<button class="go" data-a="keep">Keep card</button>':''}<button data-a="more" hidden>Add to copies</button><label class="btn${c.back?'':' go'}">${c.back?'Replace back':'Add the back'}<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label>${c.back?'<button data-a="again">Read again</button><button data-a="swap">Swap sides</button>':''}<button class="plain" data-a="web">Compare online</button><button class="plain" data-a="toss">Discard</button></div></div>`);hydrate(e)}
+      e.innerHTML=`<div class="pics">${pics(c)}</div>`+(wait?`<p class="wait">Reading the card…</p>`:c.status==='front'?`<div style="align-self:center"><p><b>Now add the back.</b> The card is read once both sides are in.</p><div class="act"><label class="btn go">Add the back<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label><button class="plain" data-a="toss">Discard</button></div></div>`:`<div>${c.problem?`<p class="note">${h(c.problem)}</p>`:c.where?`<p class="note">Card at ${h(c.where)} in the photo</p>`:''}${fields(c,c.id)}<p class="dup" hidden></p>${whole(c)?'':'<p class="dup nb">Add a photo of the back to keep this card.</p>'}<div class="act">${whole(c)?'<button class="go" data-a="keep">Keep card</button>':''}<button data-a="more" hidden>Add to copies</button><label class="btn${whole(c)?'':' go'}">${c.back?'Replace back':'Add the back'}<input type="file" accept="image/*" data-back aria-label="Photo of the back"></label>${whole(c)?'<button data-a="again">Read again</button>':''}${c.back?'<button data-a="swap">Swap sides</button>':''}<button class="plain" data-a="web">Compare online</button><button class="plain" data-a="toss">Discard</button></div></div>`);hydrate(e)}
     else if(!wait)e.querySelectorAll('[name]').forEach(x=>{const v=String(x.name==='qty'?qty(c):c[x.name]??'');if(x!==document.activeElement&&x.value!==v)x.value=v});
     const d=e.querySelector('.dup:not(.nb)');if(d){const m=dupOf(c);d.hidden=!m;e.querySelector('[data-a=more]').hidden=!m;if(m)d.textContent=`You already have ${plural(qty(m),'copy').replace('copys','copies')} of this card in ${nb(m)?.name||'no box yet'}.`}
   });
@@ -281,9 +293,9 @@ function grid(){const v=view(),n=v.reduce((a,c)=>a+qty(c),0),real=boxes.find(b=>
   if(loaded)$('cnt').textContent=`${plural(n,'card')}, ${plural(new Set(v.map(c=>norm(c.player))).size,'player')}`;
   $('grid').innerHTML=v.slice(0,limit).map(c=>`<button class="c" data-id="${h(c.id)}" ${picking?`aria-pressed="${picked.has(c.id)}"`:''}><div class="p">${c.photo?`<img ${thumb(c.photo)} alt="">`:h(String(c.player).split(/\s+/).map(x=>x[0]).join('').slice(0,3))}</div>${qty(c)>1?`<span class="q" style="color:#fff">×${qty(c)}</span>`:''}<b>${h(c.player)}</b><span>${h([c.year,c.set,c.number&&'#'+c.number].filter(Boolean).join(' '))}</span>${c.variant||c.serial||c.grade?`<span>${h([c.variant,c.serial,c.grade].filter(Boolean).join(', '))}</span>`:''}<span>${h([nb(c)?.name||'No box yet',c.spot].filter(Boolean).join(', '))}</span></button>`).join('');
   hydrate($('grid'));$('more').hidden=v.length<=limit;const N=$('none');N.hidden=!loaded||v.length>0;
-  if(!N.hidden){const q=$('q').value.trim();N.children[0].textContent=q?'No cards match that search':kept().length?'This box is empty':'No cards yet';N.children[1].textContent=q?'Try just the last name, or the year.':kept().length?'Pick this box under “New cards go in”, then scan.':'Press “Scan with camera” to do one card at a time, or “Scan a table” to do a whole spread.'}
+  if(!N.hidden){const q=$('q').value.trim();N.children[0].textContent=q?'No cards match that search':kept().length?'This box is empty':'No cards yet';N.children[1].textContent=q?'Try just the last name, or the year.':kept().length?'Pick this box under “New cards go in”, then scan.':'Press “Scan with camera” and hold each card under it, or “Scan a table” to do a whole spread.'}
   $('sel').hidden=!picking;$('selN').textContent=plural(picked.size,'card')+' selected';$('pickM').setAttribute('aria-pressed',picking);$('pickM').textContent=picking?'Stop selecting':'Select'}
-const draw=()=>{shelf();grid();review()};
+const draw=()=>{shelf();grid();review();strip()};
 
 $('shelf').onclick=e=>{const b=e.target.closest('.bx');if(!b)return;if(b.id==='newB')return openBox();box=b.dataset.b;limit=120;if(boxes.some(x=>x.id===box)){$('into').value=box;ls('into',box)}shelf();grid()};
 $('into').onchange=()=>ls('into',$('into').value);
@@ -300,7 +312,7 @@ $('grid').onclick=e=>{const id=e.target.closest('.c')?.dataset.id;if(!id)return;
 let newPics={},edRead=null,edJob=0;
 const edSay=t=>{$('edS').hidden=!t;$('edS').textContent=t||''};
 // Reads the photo in the open form. Blank fields are filled in; "Fill in from photo" also replaces what is there.
-async function fillIn(over){const c=edCard(),job=++edJob;if(!c.photo||!c.back)return edSay(c.photo?'Now add the back photo. The details fill in once both sides are there.':'Now add a photo of the front. The details fill in once both sides are there.');edSay('Reading the card…');$('edR').disabled=true;
+async function fillIn(over){const c=edCard(),job=++edJob;if(!c.photo||!whole(c))return edSay(c.photo?'Now add the back photo. The details fill in once both sides are there.':'Now add a photo of the front. The details fill in once both sides are there.');edSay('Reading the card…');$('edR').disabled=true;
   try{const L=await identify(c);if(job!==edJob)return;if(!L.length)return edSay('No card was found in that photo. Try a closer, sharper shot.');
     const x=L[0];let n=0,kept=0;edRead=edRead||{};for(const k of READ){const e=$('ed-'+k);if(!x[k])continue;if(e.value.trim()&&norm(e.value)!==norm(x[k])&&!over){kept++;continue}
       if(e.value!==x[k])n++;e.value=x[k];const g=x.guessed.includes(k),l=e.parentElement;edRead[k]=g?x[k]:'';l.classList.toggle('chk',g);l.querySelector('em')?.remove();if(g){const m=document.createElement('em');m.textContent=' (best guess)';l.firstElementChild.append(m)}}
@@ -333,19 +345,48 @@ $('csv').onclick=()=>{
   const rows=[[...F.map(f=>f[1]),'Box','Notes'],...kept().map(c=>[...F.map(f=>f[0]==='qty'?qty(c):c[f[0]]),nb(c)?.name||'',c.notes])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='my-cards.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
-// Live camera: capture card after card, each cropped to the frame
-let cam=null,shots=0,held=null;
-const side=b=>{if($('held').src)URL.revokeObjectURL($('held').src);held=b;$('held').hidden=!b;if(b)$('held').src=URL.createObjectURL(b);else $('held').removeAttribute('src');$('redo').hidden=!b;$('cdH').textContent=b?'Now flip it: back of the card':'Front of the card';$('shot').textContent=b?'Capture back':'Capture front'};
-$('redo').onclick=()=>{side(null);$('shot').focus()};
-const frame=()=>{const v=$('vid'),H=Math.min(v.clientHeight*.92,v.clientWidth*.92*1.4);$('guide').style.height=H+'px';$('guide').style.width=H/1.4+'px'};
+// Live scanner: finds the card, waits until it is steady, takes the picture, then looks for the other side or the next card
+let cam=null,held=null,last=null,prev=null,trail=[],miss=0,best=[],ticking=0,ready=false,auto=ls('auto')!=='off',shown=[],note='',beep=null;
+const V=$('vid'),big=document.createElement('canvas'),tiny=document.createElement('canvas'),both=()=>$('sides').value==='both';
+const jpeg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no({photo:1}),'image/jpeg',.92));
+const hint=t=>{if($('cdH').textContent!==t)$('cdH').textContent=t};
+const waitText=()=>held?'Flip it over to the back':'Hold the camera over a card';
+function fit(){for(const e of [$('poly'),$('guide')]){e.style.left=V.offsetLeft+'px';e.style.top=V.offsetTop+'px'}$('poly').style.width=V.clientWidth+'px';$('poly').style.height=V.clientHeight+'px';
+  const H=Math.min(V.clientHeight*.86,V.clientWidth*.86*1.4),W=H/1.4,g=$('guide').style;g.width=W+'px';g.height=H+'px';g.left=V.offsetLeft+(V.clientWidth-W)/2+'px';g.top=V.offsetTop+(V.clientHeight-H)/2+'px';$('guide').hidden=auto&&ready}
+const outline=(q,steady)=>{$('poly').firstElementChild.setAttribute('points',q?q.map(p=>p.join()).join(' '):'');$('poly').classList.toggle('steady',!!steady)};
+const grabTo=(c,long)=>{const k=long?long/Math.max(V.videoWidth,V.videoHeight):1;c.width=Math.round(V.videoWidth*k);c.height=Math.round(V.videoHeight*k);c.getContext('2d',{willReadFrequently:true}).drawImage(V,0,0,c.width,c.height)};
+function side(b){if($('held').src)URL.revokeObjectURL($('held').src);held=b;$('held').hidden=!b;if(b)$('held').src=URL.createObjectURL(b);else $('held').removeAttribute('src');$('redo').hidden=!b;$('shot').textContent=!both()?'Capture':b?'Capture back':'Capture front'}
+function strip(){if(!cam)return;$('strip').replaceChildren(...shown.map(x=>{const c=cards.find(k=>k.id===x.id),d=document.createElement('div'),i=new Image,b=document.createElement('b');i.src=x.url;i.alt='';b.textContent=x.bad?'Not saved':!c?'Saving…':c.status==='reading'?'Reading…':c.player||'Needs a look';d.append(i,b);return d}))}
+function chime(){try{navigator.vibrate?.(40);const o=beep.createOscillator(),g=beep.createGain();o.frequency.value=held?1180:880;g.gain.setValueAtTime(.12,beep.currentTime);g.gain.exponentialRampToValueAtTime(.001,beep.currentTime+.13);o.connect(g).connect(beep.destination);o.start();o.stop(beep.currentTime+.14)}catch{}}
+async function take(c){const b=await jpeg(c);if(!cam)return;last=ready?CardFinder.print(c):null;$('stage').classList.add('hit');setTimeout(()=>$('stage').classList.remove('hit'),110);
+  if(both()&&!held){side(b);note='Got the front. Now flip it over.';chime();return}
+  const front=both()?held:b,back=both()?b:null,x={id:uid(),url:URL.createObjectURL(front)};held=null;chime();side(null);shown.unshift(x);note='Got it. Show the next card.';$('cdN').textContent=plural(shown.length,'card')+' scanned';strip();
+  scan([[front,back,x.id,!both()]],true).then(()=>{x.bad=!cards.some(c=>c.id===x.id);strip()})}
+async function tick(){clearTimeout(ticking);if(!cam)return;const t0=performance.now();
+  try{if(auto&&ready&&V.videoWidth&&!document.hidden){grabTo(tiny,480);const f=CardFinder.find(tiny.getContext('2d').getImageData(0,0,tiny.width,tiny.height));
+    if(!f){if(++miss>2){prev=null;trail=[];best=[];outline(null);if(!note||miss>14){note='';hint(waitText())}else hint(note)}}
+    else{miss=0;const q=prev=f.q;trail=[...trail,q].slice(-7);const mid=q.map((_,i)=>[0,1].map(k=>trail.map(t=>t[i][k]).sort((a,b)=>a-b)[trail.length>>1]));const off=t=>Math.max(...t.map((p,i)=>Math.hypot(p[0]-mid[i][0],p[1]-mid[i][1]))),here=off(q);
+      const px=Math.max(...q.map((p,i)=>{const n=q[(i+1)%4];return Math.hypot((p[0]-n[0])*V.videoWidth,(p[1]-n[1])*V.videoHeight)})),near=px>=Math.min(620,.5*Math.min(V.videoWidth,V.videoHeight));
+      const same=last&&CardFinder.alike(CardFinder.print(CardFinder.flatten(tiny,q,120)),last)>.75,steady=trail.length>4&&here<.035&&trail.filter(t=>off(t)<.035).length>4;outline(q,steady&&!same&&near);
+      if(same){best=[];hint(note||waitText())}else if(!near){best=[];hint('Move closer')}else if(!steady){best=best.slice(-1);hint('Hold still…')}
+      else{note='';hint('Hold still…');grabTo(big);const c=CardFinder.flatten(big,q);best.push([CardFinder.sharp(c)*(1-12*here),c]);if(best.length>2){const c=best.sort((a,b)=>b[0]-a[0])[0][1];best=[];trail=[];await take(c);hint(note)}}}}}
+  catch(e){console.warn(e)}
+  if(cam)ticking=setTimeout(tick,Math.max(30,110-(performance.now()-t0)))}
 $('camB').onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia)return say('This browser has no camera access. Use “Choose photos”.');
+  try{beep=beep||new AudioContext();beep.resume()}catch{}
   try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1440}}})}catch(e){return say(e.name==='NotAllowedError'?'The camera is blocked for this site. Allow it in your browser, or use “Choose photos”.':'No camera was found. Use “Choose photos”.')}
-  shots=0;side(null);$('cdN').textContent='Going into '+(boxes.find(b=>b.id===$('into').value)?.name||'no box yet');$('vid').srcObject=cam;$('cd').showModal();await $('vid').play().catch(()=>{});frame();$('shot').focus()};
-addEventListener('resize',frame);$('vid').onresize=frame;
-$('shot').onclick=()=>{const v=$('vid'),k=v.videoWidth/v.clientWidth;if(!v.videoWidth)return;const w=Math.min(v.videoWidth,$('guide').clientWidth*k*1.05),H=Math.min(v.videoHeight,$('guide').clientHeight*k*1.05),c=document.createElement('canvas');c.width=w;c.height=H;
-  c.getContext('2d').drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-H)/2,w,H,0,0,w,H);$('stage').classList.add('hit');setTimeout(()=>$('stage').classList.remove('hit'),120);
-  $('shot').disabled=true;c.toBlob(b=>{$('shot').disabled=false;$('shot').focus();if(!b||!cam)return;if(!held)return side(b);const front=held;side(null);$('cdN').textContent=plural(++shots,'card')+' captured. Next card.';scan([[front,b]],true)},'image/jpeg',.92)};
-$('cdX').onclick=()=>$('cd').close();$('cd').onclose=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null;if(held){const f=held;side(null);shots++;scan([[f,null]],true)}if(shots)$('rev').scrollIntoView({block:'start'})};
+  cam.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  shown=[];last=prev=null;trail=[];miss=0;best=[];note='';side(null);strip();$('cdN').textContent='Going into '+(boxes.find(b=>b.id===$('into').value)?.name||'no box yet');V.srcObject=cam;$('cd').showModal();await V.play().catch(()=>{});fit();
+  if(!ready){hint('Getting auto capture ready…');try{await CardFinder.load();ready=true}catch{hint('Auto capture could not load. Line the card up and press Capture.')}fit()}
+  if(ready)hint(auto?waitText():'Line the card up and press Capture');tick()};
+addEventListener('resize',fit);V.onresize=fit;
+$('auto').onclick=()=>{auto=!auto;ls('auto',auto?'on':'off');showAuto();prev=null;best=[];outline(null);fit();hint(auto?waitText():'Line the card up and press Capture')};
+const showAuto=()=>{$('auto').textContent='Auto capture: '+(auto?'on':'off');$('auto').setAttribute('aria-pressed',auto)};showAuto();
+if(ls('sides'))$('sides').value=ls('sides');$('sides').onchange=()=>{ls('sides',$('sides').value);side(null);last=null;note='';hint(waitText())};
+$('redo').onclick=()=>{side(null);last=null;note='';hint(waitText())};
+$('shot').onclick=async()=>{if(!V.videoWidth)return;grabTo(big);let c;if(auto&&ready&&prev)c=CardFinder.flatten(big,prev);else{const H=Math.min(big.height*.88,big.width*.88*1.4),W=H/1.4;c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(big,(big.width-W)/2,(big.height-H)/2,W,H,0,0,W,H)}
+  best=[];$('shot').disabled=true;try{await take(c);hint(note)}catch{hint('That did not work. Try again.')}$('shot').disabled=false};
+$('cdX').onclick=()=>$('cd').close();$('cd').onclose=()=>{clearTimeout(ticking);cam?.getTracks().forEach(t=>t.stop());cam=null;V.srcObject=null;outline(null);const any=shown.length||held;if(held){const f=held;side(null);scan([[f,null]],true)}setTimeout(()=>shown.forEach(x=>URL.revokeObjectURL(x.url)),500);if(any)$('rev').scrollIntoView({block:'start'})};
 
 // A whole table: one lookup finds every card in both photos, then each card is cut out and saved on its own
 let tab={},tabJob=0;
